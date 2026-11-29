@@ -241,7 +241,7 @@ dest_location = {
     "Others": "Documents/Other_files"
 }
 
-class PlanItem: # Planner calls this class to get the destianation path
+class ItemPlan: # Planner calls this class to get the destianation path
     def __init__(self, source, cat) -> None:
         self.source = source
         self.category = cat
@@ -265,7 +265,7 @@ class Planner: # Main class
         self.recursive = recursive
         self.Build_plan()
 
-    def Build_plan(self) -> dict[PlanItem]:
+    def Build_plan(self) -> dict[ItemPlan]:
         self.plan = {}
         self.skipped = []
             # |----{Scanning for files to move}----|
@@ -273,8 +273,8 @@ class Planner: # Main class
         if self.path.is_file(): # If the path contains only one file.
             self.files_ = [self.path]
         elif self.path.is_dir(): # If the path contains a folder dir
-            self.sc = Scanner(self.path, self.recursive)
-            self.files_ = self.sc.files
+            self.obj = Scanner(self.path, self.recursive)
+            self.files_ = self.obj.files
         else:
             raise FileNotFoundError(f"Path not found: {self.path}")
 
@@ -282,7 +282,7 @@ class Planner: # Main class
         # This separates between plan and skipped.
         for file in self.files_:
                 if(self.check(file_path=file)):
-                    self.plan[file]=PlanItem(file,File_Classifier(file).get_category())
+                    self.plan[file]=ItemPlan(file,File_Classifier(file).get_category())
                 else:
                     self.skipped.append(file)
         return self.plan
@@ -319,14 +319,18 @@ class Scanner: # Planner calls this to get every file in the folder and sub-fold
         return files
 
 class Executor:
-    def __init__(self, plan):
+    def __init__(self, plan, skipped, count):
         self.plan = plan
         self.moved = []
         self.errors = []
-        self.count=0
+        self.skp_files = skipped
+        self.scanned = count
+        self.count = 0
+        self.dry_run_f = False
 
     #A dry run to check if it is working or not
     def dry_run(self):
+        self.dry_run_f = True
         for Dpath in dict(self.plan).values():
             self.moved.append(self.check(Dpath.dest_file))
         print(f"No. of total conflicts found: {self.count}")
@@ -351,12 +355,25 @@ class Executor:
             self.path = self.path.with_stem(f"{self.path.stem}_{uuid.uuid4().hex[:6]}")
             self.count+=1
         return self.path
+    
+    def get_result(self):
+        self.result = {
+            "task": "File Organizing",
+            "files_scanned": len(self.scanned),
+            "files_moved": len(self.moved),
+            "files_skipped": len(self.skp_files),
+            "errors": len(self.errors),
+            "dry_run": True if self.dry_run_f else False,
+        }
+        return self.result
         
 if __name__ == "__main__":
     FP = str(input("Enter File path: "))
     sc = Planner(FP)
-    ex = Executor(sc.plan)
+    ex = Executor(sc.plan, sc.skipped, sc.files_)
     ex.run()
-    
+    print("|-----{ Result }-----|")
+    for k,v in ex.get_result().items():
+        print(f"{k} : {v}")
     
     
