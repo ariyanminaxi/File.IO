@@ -12,10 +12,11 @@ class validation:
     def __init__(self, path) -> None:
         self.path=str(path).strip()
 
-    def cleaner(self) -> None:
+    def cleaner(self) -> Path:
         self.path = self.path.strip(" '\"")
         if not self.path:
             raise PathNotFoundError(f"No path was entered.")
+        return Path(self.Validation())
     
     def Validation(self) -> Path:
         self.path = Path(self.path)

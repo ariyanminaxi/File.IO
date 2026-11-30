@@ -334,7 +334,8 @@ class Executor:
         for Dpath in dict(self.plan).values():
             self.moved.append(self.check(Dpath.dest_file))
         print(f"No. of total conflicts found: {self.count}")
-        
+    
+    #Live run to move files
     def run(self):
         for Dpath in dict(self.plan).values():
             try:
