@@ -1,6 +1,7 @@
 from pathlib import Path
 import uuid
-import shutil
+import shutil, json
+from datetime import datetime
 #File Detector 
 Extension_types ={
     # Images
@@ -337,15 +338,23 @@ class Executor:
     
     #Live run to move files
     def run(self):
+        move = []
         for Dpath in dict(self.plan).values():
             try:
                 Dpath.dest_file = self.check(Dpath.dest_file)
                 Path(Dpath.dest_folder).mkdir(parents=True, exist_ok=True)
                 shutil.move(Dpath.source, Dpath.dest_file)
+                move.append({"src": str(Dpath.source), "dst" : str(Dpath.dest_file)})
                 self.moved.append(Dpath.dest_file)
             except OSError as e:
                 Dpath.error_msg = e
                 self.errors.append(Dpath)
+        if move:
+            log_dir = Path(__file__).parent / "logs"
+            log_dir.mkdir(exist_ok=True)
+            log = log_dir / f"Undo_{datetime.now():%Y%m%d_%H%M%S}.json"
+            with open(log,"w") as f:
+                json.dump(move, f, indent=2)
         print(f"No. of total conflicts found: {self.count}")
         print(f"No. of errors: {len(self.errors)}")
         print(f"Files moved: {len(self.moved)}")
