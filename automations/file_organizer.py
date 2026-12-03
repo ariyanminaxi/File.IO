@@ -243,10 +243,10 @@ dest_location = {
 }
 
 class ItemPlan: # Planner calls this class to get the destianation path
-    def __init__(self, source, cat) -> None:
+    def __init__(self, source, cat, root) -> None:
         self.source = source
         self.category = cat
-        self.dest_folder = Path(r"D:\VS_code\Projects\File_Automation\sample_folder\_organized") / Path(self.category) 
+        self.dest_folder = Path(root) / "_organized" / self.category
         self.dest_file = Path(self.dest_folder / Path(self.source).name)
         self.conflict = Path(self.dest_file).exists()
         self.error_msg = None
@@ -261,9 +261,12 @@ class ItemPlan: # Planner calls this class to get the destianation path
         print(f"Conflict : {self.conflict}")
 
 class Planner: # Main class
-    def __init__(self, path, recursive = False) -> None:
+    def __init__(self, path, recursive = False, root= None) -> None:
         self.path =Path(path)
         self.recursive = recursive
+        if root == None:
+            root = self.path if self.path.is_dir() else self.path.parent
+        self.root=root
         self.Build_plan()
 
     def Build_plan(self) -> dict[ItemPlan]:
@@ -283,7 +286,7 @@ class Planner: # Main class
         # This separates between plan and skipped.
         for file in self.files_:
                 if(self.check(file_path=file)):
-                    self.plan[file]=ItemPlan(file,File_Classifier(file).get_category())
+                    self.plan[file]=ItemPlan(file,File_Classifier(file).get_category(), self.root)
                 else:
                     self.skipped.append(file)
         return self.plan
@@ -313,7 +316,7 @@ class Scanner: # Planner calls this to get every file in the folder and sub-fold
     def scan(self, file_path):
         files = []
         for file in Path(file_path).iterdir():
-            if file.is_dir() and (not file.name.startswith(".")) and (self.recursive):
+            if file.is_dir() and (not file.name.startswith(".")) and file.name != "_organized" and (self.recursive):
                 files.extend(self.scan(file))
             elif file.is_file():
                 files.append(file)
