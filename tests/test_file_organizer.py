@@ -1,10 +1,12 @@
 import sys
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, Path(__file__).parent.parent)
 
 from engine import run_file_organizer as rfg
 from undo import undo
+from validators import PathNotFoundError
 
 LOG_DIR = Path(__file__).parent.parent / "automations" / "logs"
 
@@ -40,3 +42,19 @@ def test_undo(tmp_path):
     print("No. of files undone:",undo(newest))
     assert Path(tmp_path / "a.txt").exists()
     assert Path(tmp_path / "b.txt").exists()
+
+def test_collision_keeps_both(tmp_path):
+    (tmp_path / "a.txt").write_text("one")
+    rfg(cfg(tmp_path, False))
+
+    (tmp_path / "b.txt").write_text("two")
+    rfg(cfg(tmp_path, False))
+
+    docs = tmp_path /"_organized" / "Documents"
+    files = list(docs.glob("*.txt"))
+    assert len(files) == 2
+    assert sorted(f.read_text() for f in files) == ["one", "two"]
+
+def test_bad_path(tmp_path):
+    with pytest.raises(PathNotFoundError):
+        rfg({"path" : r"Z:\does_not_exist", "dry_run" : True, "recursive" : False})
