@@ -7,6 +7,7 @@ sys.path.insert(0, Path(__file__).parent.parent)
 from engine import run_file_organizer as rfg
 from undo import undo
 from validators import PathNotFoundError
+from automations.file_organizer import File_Classifier
 
 LOG_DIR = Path(__file__).parent.parent / "automations" / "logs"
 
@@ -58,3 +59,8 @@ def test_collision_keeps_both(tmp_path):
 def test_bad_path(tmp_path):
     with pytest.raises(PathNotFoundError):
         rfg({"path" : r"Z:\does_not_exist", "dry_run" : True, "recursive" : False})
+
+def test_classifier_uses_rules():
+    assert File_Classifier("notes.txt").get_category() == "Documents"
+    assert File_Classifier("Photo.jpg").get_category() == "Image"
+    assert File_Classifier("Net.zzz").get_category() == "Others"
