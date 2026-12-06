@@ -181,7 +181,7 @@ class Executor:
         self.result = {
             "task": "File Organizing",
             "files_scanned": len(self.scanned),
-            "files_moved": len(self.moved),
+            "files_moved": 0 if self.dry_run_f else len(self.moved),
             "files_skipped": len(self.skp_files),
             "errors": len(self.errors),
             "dry_run": True if self.dry_run_f else False,

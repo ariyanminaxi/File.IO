@@ -62,5 +62,10 @@ def test_bad_path(tmp_path):
 
 def test_classifier_uses_rules():
     assert File_Classifier("notes.txt").get_category() == "Documents"
-    assert File_Classifier("Photo.jpg").get_category() == "Image"
+    assert File_Classifier("Photo.jpg").get_category() == "Images"
     assert File_Classifier("Net.zzz").get_category() == "Others"
+
+def test_dry_run_report(tmp_path):
+    (tmp_path / "a.txt")
+    result = rfg(cfg(tmp_path, True))
+    assert result["files_moved"] == 0
