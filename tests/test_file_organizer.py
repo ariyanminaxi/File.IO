@@ -1,4 +1,5 @@
 import sys
+from _pytest.tmpdir import tmp_path
 import pytest
 from pathlib import Path
 
@@ -8,6 +9,8 @@ from engine import run_file_organizer as rfg
 from undo import undo
 from validators import PathNotFoundError
 from automations.file_organizer import File_Classifier
+from watch import watcher
+import time
 
 LOG_DIR = Path(__file__).parent.parent / "automations" / "logs"
 
@@ -48,7 +51,7 @@ def test_collision_keeps_both(tmp_path):
     (tmp_path / "a.txt").write_text("one")
     rfg(cfg(tmp_path, False))
 
-    (tmp_path / "b.txt").write_text("two")
+    (tmp_path / "a.txt").write_text("two")
     rfg(cfg(tmp_path, False))
 
     docs = tmp_path /"_organized" / "Documents"
@@ -66,6 +69,24 @@ def test_classifier_uses_rules():
     assert File_Classifier("Net.zzz").get_category() == "Others"
 
 def test_dry_run_report(tmp_path):
-    (tmp_path / "a.txt")
+    Path(tmp_path / "a.txt").write_text("x")
     result = rfg(cfg(tmp_path, True))
     assert result["files_moved"] == 0
+
+def test_pending_files(tmp_path):
+    Path(tmp_path / "a.txt").write_text("One")
+    Path(tmp_path / "b.crdownload")
+    result = watcher(path=Path(tmp_path)).pending_files(tmp_path)
+    assert Path(tmp_path / "a.txt") in result
+
+def test_watch_folder(tmp_path):
+    Path(tmp_path / "a.txt").write_text("One")
+    Path(tmp_path / "b.txt").write_text("Two")
+    Path(tmp_path / "c.txt").write_text("Three")
+    assert Path(tmp_path / "a.txt").exists()
+    assert Path(tmp_path / "b.txt").exists()
+    assert Path(tmp_path / "c.txt").exists()
+    watcher(path=Path(tmp_path), interval=1).watch_once()
+    assert Path(tmp_path / "_organized" / "Documents" / "a.txt").exists()
+    assert Path(tmp_path / "_organized" / "Documents" / "b.txt").exists()
+    assert Path(tmp_path / "_organized" / "Documents" / "c.txt").exists()

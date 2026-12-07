@@ -5,6 +5,7 @@ from datetime import datetime
 #File Detector 
 
 RULES_PATH = Path(__file__).parent.parent / "rules.json"
+PARTIAL_EXTENSIONS = {".crdownload", ".part", ".tmp"}
 
 def load_rules(path=RULES_PATH):
     with open(path, encoding="utf-8") as f:
@@ -101,10 +102,8 @@ class Planner: # Main class
 
     # Checks for any hidden folders 
     def check(self, file_path) -> bool:
-        if Path(file_path).name.startswith("."):
-            return False
-        else:
-            return True      
+        path = Path(file_path)
+        return not path.name.startswith(".") and path.suffix.lower() not in PARTIAL_EXTENSIONS
 
 class File_Classifier: # Planner calls this for to get category info 
     def __init__(self, file_path):
