@@ -23,11 +23,22 @@ File.IO/
 
 ## Usage
 ```
-python engine.py
-Enter your path: D:\Downloads
-Do you want dry run(Y/N): y
+python engine.py path                        -> dry run (preview only, nothing moves)
+python engine.py path --recursive            -> dry run, include subfolders
+python engine.py path --apply                -> really move the files
+python engine.py path --recursive --apply    -> really move, include subfolders
+python engine.py --help                                -> show all options
 ```
 Files are moved into `<your folder>/_organized/<Category>/`.
+
+## Watch a folder 
+```
+python watch.py path --interval 10  -> Arranges a whole folder for you 
+```
+Files are moved into `<your folder>/_organized/<Category>/`. 
+
+> [!WARNING]
+This command will really move files, so try it on sample folder first.
 
 ## Undo a run
 Each live run saves a log in `automations/logs/`.
@@ -41,11 +52,27 @@ pip install pytest
 pytest -v
 ```
 
+## Rules.json
+- format for the dictionary containing every extension type and its category.
+```
+    {
+        "extensions" :{
+            suffix : category
+        }
+    }
+```
+
 ## How it works
 1. **Validator** checks the path exists and is readable.
 2. **Planner** scans files and decides each destination (nothing moves yet).
 3. **Executor** previews the plan (dry run) or moves the files and writes an undo log.
+4. **Rules** has all the category and extensions recorded in it.
 
 ## Roadmap
 - [x] Configurable rules (`rules.json`)
-- [ ] Auto-organize on a schedule
+- [x] Command-line flags (`--recursive`, `--apply`)
+- [x] Watch mode (auto-organize while running)
+- [ ] Run at startup (Windows Task Scheduler)
+- [ ] `undo.py --last` to reverse the most recent run without typing the log name
+- [ ] Duplicate detection (same content, different name)
+- [ ] Package as a one-file `.exe` with PyInstaller
