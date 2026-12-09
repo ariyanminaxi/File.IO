@@ -165,9 +165,9 @@ class Executor:
             log = log_dir / f"Undo_{datetime.now():%Y%m%d_%H%M%S}.json"
             with open(log,"w") as f:
                 json.dump(move, f, indent=2)
-        print(f"No. of total conflicts found: {self.count}")
-        print(f"No. of errors: {len(self.errors)}")
-        print(f"Files moved: {len(self.moved)}")
+        # print(f"No. of total conflicts found: {self.count}")
+        # print(f"No. of errors: {len(self.errors)}")
+        # print(f"Files moved: {len(self.moved)}")
 
     def check(self, path) -> Path:
         self.path=Path(path)

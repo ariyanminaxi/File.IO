@@ -73,6 +73,6 @@ pytest -v
 - [x] Command-line flags (`--recursive`, `--apply`)
 - [x] Watch mode (auto-organize while running)
 - [ ] Run at startup (Windows Task Scheduler)
-- [ ] `undo.py --last` to reverse the most recent run without typing the log name
+- [x] `undo.py --last` to reverse the most recent run without typing the log name
 - [ ] Duplicate detection (same content, different name)
 - [ ] Package as a one-file `.exe` with PyInstaller
