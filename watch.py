@@ -25,7 +25,7 @@ class watcher:
             while True:
                 self.files = self.pending_files(self.path_)
                 if self.files:
-                    config_ = {"path": Path(self.path_).parent, "dry_run" : False, "recursive" : False}
+                    config_ = {"path": Path(self.path_), "dry_run" : False, "recursive" : False}
                     rfg(config_)
                 time.sleep(self.interval)
         except KeyboardInterrupt:

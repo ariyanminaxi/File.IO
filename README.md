@@ -52,6 +52,21 @@ pip install pytest
 pytest -v
 ```
 
+## Run at startup
+- This is to enable watch.py for a specific folder.
+1. Press `Win + R` then type `taskshd.msc` press Enter.
+2. In the right panel, click on `Create Basic Task`.
+3. Fill in the wizard:
+    ```
+    Name: File.IO Watcher
+    Trigger: When I log in
+    Action: "Start a program"
+    Program/script: Your python path example -> C:\Users\AppData\Local\Python\pythoncore-3.14-64\python.exe
+    Add Arguments: "...\File_Automation\watch.py" 
+                    "...\File_Automation\sample_folder" --interval 10
+    Start in: The folder path you want to run in
+    ```
+
 ## Rules.json
 - format for the dictionary containing every extension type and its category.
 ```
@@ -72,7 +87,7 @@ pytest -v
 - [x] Configurable rules (`rules.json`)
 - [x] Command-line flags (`--recursive`, `--apply`)
 - [x] Watch mode (auto-organize while running)
-- [ ] Run at startup (Windows Task Scheduler)
+- [x] Run at startup (Windows Task Scheduler)
 - [x] `undo.py --last` to reverse the most recent run without typing the log name
 - [ ] Duplicate detection (same content, different name)
 - [ ] Package as a one-file `.exe` with PyInstaller
