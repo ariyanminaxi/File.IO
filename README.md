@@ -15,10 +15,13 @@ File.IO/
 ├── engine.py                  # entry point
 ├── validators.py              # path validation + custom errors
 ├── undo.py                    # reverses a run from its log
+├── watch.py                   # watch over a particular folder
+├── rules.json                 # Contains the full dict of categories and extensions
 ├── automations/
 │   └── file_organizer.py      # Planner, Executor, categories
 ├── tests/                     # pytest tests
 └── sample_folder/             # sample files to try it on
+
 ```
 
 ## Usage
@@ -38,12 +41,13 @@ python watch.py path --interval 10  -> Arranges a whole folder for you
 Files are moved into `<your folder>/_organized/<Category>/`. 
 
 > [!WARNING]
-This command will really move files, so try it on sample folder first.
+> This command will really move files, so try it on sample folder first.
 
 ## Undo a run
 Each live run saves a log in `automations/logs/`.
 ```
-python undo.py automations/logs/Undo_20261204_153927.json
+python undo.py automations/logs/Undo.json  -> Undo that particular task
+python undo.py --last   -> Undo the last task
 ```
 
 ## Run the tests
@@ -54,16 +58,15 @@ pytest -v
 
 ## Run at startup
 - This is to enable watch.py for a specific folder.
-1. Press `Win + R` then type `taskshd.msc` press Enter.
+1. Press `Win + R` then type `taskschd.msc` press Enter.
 2. In the right panel, click on `Create Basic Task`.
 3. Fill in the wizard:
     ```
     Name: File.IO Watcher
     Trigger: When I log in
     Action: "Start a program"
-    Program/script: Your python path example -> C:\Users\AppData\Local\Python\pythoncore-3.14-64\python.exe
-    Add Arguments: "...\File_Automation\watch.py" 
-                    "...\File_Automation\sample_folder" --interval 10
+    Program/script: Your python path example -> C:\Users\AppData\Local\Python\pythoncore-3.14-64\pythonw.exe
+    Add Arguments: "...\File_Automation\watch.py" "...\File_Automation\sample_folder" --interval 10
     Start in: The folder path you want to run in
     ```
 
@@ -82,6 +85,47 @@ pytest -v
 2. **Planner** scans files and decides each destination (nothing moves yet).
 3. **Executor** previews the plan (dry run) or moves the files and writes an undo log.
 4. **Rules** has all the category and extensions recorded in it.
+
+## Example
+
+Before (a messy folder):
+```
+my_folder/
+│   .gitignore
+│   backup.tar.gz
+│   data.xyz
+│   movie.mp4
+│   notes.txt
+│   photo.jpg
+│   README
+│   report.pdf
+```
+
+Run it:
+```
+python engine.py my_folder --apply
+```
+
+After:
+```
+my_folder/
+│   .gitignore
+└───_organized
+    ├───Archives
+    │       backup.tar.gz
+    ├───Documents
+    │       notes.txt
+    │       report.pdf
+    ├───Images
+    │       photo.jpg
+    ├───Others
+    │       data.xyz
+    │       README
+    └───Videos
+            movie.mp4
+```
+
+If a file with the same name already exists in the destination, the new one is renamed instead of overwriting it, for example `notes_3f9c1b.txt`. Reverse any run with `python undo.py --last`.
 
 ## Roadmap
 - [x] Configurable rules (`rules.json`)
