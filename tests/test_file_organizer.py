@@ -1,10 +1,10 @@
-from socket import SIO_RCVALL
 import sys, json
 import pytest
 from pathlib import Path
 
 sys.path.insert(0, Path(__file__).parent.parent)
 
+from duplicates import find_duplicates
 from engine import run_file_organizer as rfg
 from undo import newest_log, undo
 from validators import PathNotFoundError
@@ -102,3 +102,24 @@ def test_newest_log(tmp_path):
         moves = json.load(f)
     assert Path(moves[0]['src']).parent == tmp_path
  
+ # duplicates.py
+def test_duplicate_checker(tmp_path):
+    Path(tmp_path / "abc.txt").write_text("Hello!")
+    Path(tmp_path / "acd.txt").write_text("Hello!")
+    Path(tmp_path / "ade.txt").write_text("bollo!")
+    group = list(find_duplicates(tmp_path).values())[0]
+    assert sorted(p.name for p in group) == ["abc.txt", "acd.txt"]
+
+def test_non_duplicate_checker(tmp_path):
+    Path(tmp_path / "abc.txt").write_text("Hello!")
+    Path(tmp_path / "ade.txt").write_text("bollo!")
+    group = find_duplicates(tmp_path)
+    assert group == {}
+
+def test_empty_duplicate_checker(tmp_path):
+    group = find_duplicates(tmp_path)
+    assert group == {}
+
+def test_bad_path_on_duplicate_checker():
+    with pytest.raises(PathNotFoundError):
+        find_duplicates(r"Z:\does_not_exist", False)
