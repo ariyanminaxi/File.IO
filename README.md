@@ -55,6 +55,13 @@ python undo.py --last   -> Undo the last task
 pip install pytest
 pytest -v
 ```
+## Find duplicates
+```
+python duplicates.py path                   -> runs the duplicate.py on folder
+python duplicates.py path --recursive       -> sets recursive flag to true
+```
+
+- It only reports and not actual deletes anything
 
 ## Run at startup
 - This is to enable watch.py for a specific folder.
