@@ -55,6 +55,7 @@ python undo.py --last   -> Undo the last task
 pip install pytest
 pytest -v
 ```
+
 ## Find duplicates
 ```
 python duplicates.py path                   -> runs the duplicate.py on folder
