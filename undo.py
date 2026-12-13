@@ -2,6 +2,8 @@ import argparse as ag
 import shutil, json
 from pathlib import Path
 
+from validators import ValidationError
+
 
 def undo(log_path):
     with open(log_path) as f:
@@ -13,6 +15,22 @@ def undo(log_path):
 def newest_log():
     path=Path(__file__).parent / "automations" / "logs" 
     return max(path.glob("Undo_*.json"), key= lambda p : p.stat().st_mtime, default=None)
+
+def run_undo(args):
+    try:
+        if args.last:
+            path = newest_log()
+            if path is not None:
+                print("No. of files undone:", undo(path))
+            else:
+                print("No log available")
+        elif args.path:
+            print("No. of files undone:", undo(args.path))
+        else:
+            print("Enter a path to undo log.")
+    except FileNotFoundError as e:
+        raise ValidationError("Log file not found.") from e
+        
 
 if __name__ == "__main__":
     

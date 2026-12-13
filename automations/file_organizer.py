@@ -2,6 +2,8 @@ from pathlib import Path
 import uuid
 import shutil, json
 from datetime import datetime
+
+from validators import ValidationError
 #File Detector 
 
 RULES_PATH = Path(__file__).parent.parent / "rules.json"
@@ -73,7 +75,7 @@ class Planner: # Main class
     def __init__(self, path, recursive = False, root= None) -> None:
         self.path =Path(path)
         self.recursive = recursive
-        if root == None:
+        if root is None:
             root = self.path if self.path.is_dir() else self.path.parent
         self.root=root
         self.Build_plan()
@@ -191,9 +193,13 @@ if __name__ == "__main__":
     FP = str(input("Enter File path: "))
     sc = Planner(FP)
     ex = Executor(sc.plan, sc.skipped, sc.files_)
-    ex.run()
-    print("|-----{ Result }-----|")
-    for k,v in ex.get_result().items():
-        print(f"{k} : {v}")
+    try:
+        ex.run()
+        print("|-----{ Result }-----|")
+        for k,v in ex.get_result().items():
+            print(f"{k} : {v}")
+    except FileNotFoundError as e:
+        raise ValidationError("File not found.") from e
+    
     
     

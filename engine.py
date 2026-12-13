@@ -1,7 +1,6 @@
-from ast import arg
-from validators import validation
+from validators import ValidationError, validation
 from automations.file_organizer import Planner, Executor
-import argparse
+import argparse, sys
 
 # config = {"path": , "dry_run" : True, "recursive" : False}
 def run_file_organizer(config):
@@ -12,9 +11,17 @@ def run_file_organizer(config):
         ex.dry_run()
     else:
         ex.run()
+    files_moved = len(sc.files_)
     return ex.get_result()
 
-
+def run_engine(args):
+    config_ = {"path": args.path, "dry_run" : not args.apply, "recursive" : args.recursive}
+    try:
+        print(run_file_organizer(config_))
+    except ValidationError as e:
+        print(e)
+        sys.exit(1)
+    
 if __name__ == "__main__":
     p= argparse.ArgumentParser(description="File Organizer")
     p.add_argument("path" , help="Folder to organize")
@@ -36,5 +43,5 @@ if __name__ == "__main__":
     config_ = {"path": a.path, "dry_run" : not a.apply, "recursive" : a.recursive}
     try:
         print(run_file_organizer(config_))
-    except Exception as e:
+    except ValidationError as e:
         print(e)

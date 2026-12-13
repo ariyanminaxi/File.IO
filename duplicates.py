@@ -1,4 +1,4 @@
-import hashlib,argparse
+import hashlib, argparse, sys
 from pathlib import Path
 from automations.file_organizer import Scanner as sc
 from validators import validation as validate, ValidationError
@@ -27,11 +27,26 @@ def find_duplicates(folder, recursive=False):
                 group_by_hash.setdefault(hashkey, []).append(f)
     return {h : paths for h, paths in group_by_hash.items() if len(paths) > 1}
 
+def run_duplicates(args):
+    try:
+        result = find_duplicates(args.path, args.recursive)
+        if result:
+            count=1
+            for key in result.keys():
+                print(f"Group-{count} ({len(result[key])} files):")
+                for i in result[key]:
+                    print(i)
+                count+=1
+        else:
+            print("No duplicate found.")
+    except ValidationError as e:
+        print(e)
+        sys.exit(1)
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description="duplicate finder")
     p.add_argument("path", help= "Path to folder")
-    p.add_argument("--recursive", action="store_true", help= "Recursion allowed or not")
+    p.add_argument("--recursive", action="store_true", help= "Recursion is allowed")
     a = p.parse_args()
     try:
         result = find_duplicates(a.path, a.recursive)

@@ -1,4 +1,6 @@
 from pathlib import Path
+import sys
+
 class ValidationError(Exception):
     pass
 class PathNotFoundError(ValidationError):
@@ -38,3 +40,4 @@ if __name__ == "__main__":
         print(mn.Validation())
     except ValidationError as e:
         print(e)
+        sys.exit(1)

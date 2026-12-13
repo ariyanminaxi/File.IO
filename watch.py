@@ -1,7 +1,6 @@
-import argparse
+import argparse, time, sys
 from pathlib import Path
 from validators import validation as vld
-import time
 from engine import run_file_organizer as rfg
 from validators import ValidationError
 
@@ -26,7 +25,8 @@ class watcher:
                 self.files = self.pending_files(self.path_)
                 if self.files:
                     config_ = {"path": Path(self.path_), "dry_run" : False, "recursive" : False}
-                    rfg(config_)
+                    obj = rfg(config_)
+                    print(f"Files moved: {obj['files_moved']}")
                 time.sleep(self.interval)
         except KeyboardInterrupt:
             print("Stopped.")
@@ -38,13 +38,20 @@ class watcher:
             config_ = {"path": self.path_, "dry_run" : False, "recursive" : False}
             rfg(config_)
             
+def run_watch(args):
+    try:
+       wtch = watcher(args.path, args.interval)
+       wtch.watch()
+    except ValidationError as e:
+        print(e)
+        sys.exit(1)
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description="Watcher")
     p.add_argument("path", help="Folder to keep organizing")
     p.add_argument("--interval", type=int , default=10,  help="Time interval between runs")
     a=p.parse_args()
     try:
-        wtch = watcher(a.path, a.interval)
-        wtch.watch()
+        run_watch(a)
     except ValidationError as e:
         print(e)
