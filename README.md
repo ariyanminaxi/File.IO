@@ -135,11 +135,24 @@ my_folder/
 
 If a file with the same name already exists in the destination, the new one is renamed instead of overwriting it, for example `notes_3f9c1b.txt`. Reverse any run with `python undo.py --last`.
 
-## Roadmap
-- [x] Configurable rules (`rules.json`)
-- [x] Command-line flags (`--recursive`, `--apply`)
-- [x] Watch mode (auto-organize while running)
-- [x] Run at startup (Windows Task Scheduler)
-- [x] `undo.py --last` to reverse the most recent run without typing the log name
-- [x] Duplicate detection (report only)
-- [x] Package as a one-file `.exe` with PyInstaller
+## Ideas for later
+- Move duplicates into a `_duplicates` folder, with undo
+- Settings file for user options (watch interval, extra skipped extensions)
+- Date-based sorting (`2026/12/`)
+
+## Download
+No Python needed. Grab the latest Windows build from the
+[Releases page](https://github.com/ariyanminaxi/File.IO/releases/latest).
+
+1. Download `fileio.exe` from the latest release.
+2. Open PowerShell in the folder where you saved it.
+3. Run it:
+```
+.\fileio.exe --help
+.\fileio.exe organize "D:\Downloads"            # dry run (safe)
+.\fileio.exe organize "D:\Downloads" --apply    # really move files
+.\fileio.exe undo --last                        # reverse the last run
+```
+
+> [!NOTE]
+> Windows SmartScreen may warn about an unrecognized app because the file is not code-signed. Choose "More info", then "Run anyway" if you trust it.

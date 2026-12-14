@@ -18,7 +18,8 @@ def find_duplicates(folder, recursive=False):
     group_by_size = {}
     for file in files_:
         key = Path(file).stat().st_size
-        group_by_size.setdefault(key, []).append((file))
+        if key !=0:
+            group_by_size.setdefault(key, []).append((file))
     group_by_hash = {}
     for key_ in group_by_size.keys():
         if len(group_by_size[key_]) > 1:
