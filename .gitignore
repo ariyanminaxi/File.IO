@@ -15,3 +15,8 @@ sample_folder/_organized/
 #Editor / OS
 .vscode/
 Thumbs.db
+
+#.exe build
+build/
+dist/
+*.spec

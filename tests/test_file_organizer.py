@@ -10,8 +10,8 @@ from undo import newest_log, undo
 from validators import PathNotFoundError
 from automations.file_organizer import File_Classifier
 from watch import watcher
+from paths import LOG_DIR
 
-LOG_DIR = Path(__file__).parent.parent / "automations" / "logs"
 
 # file_organizer.py
 def cfg(folder, dry_run):

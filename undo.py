@@ -2,6 +2,7 @@ import argparse as ag
 import shutil, json
 from pathlib import Path
 
+from paths import LOG_DIR
 from validators import ValidationError
 
 
@@ -13,7 +14,7 @@ def undo(log_path):
     return len(moves)
 
 def newest_log():
-    path=Path(__file__).parent / "automations" / "logs" 
+    path = LOG_DIR 
     return max(path.glob("Undo_*.json"), key= lambda p : p.stat().st_mtime, default=None)
 
 def run_undo(args):

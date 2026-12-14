@@ -2,11 +2,11 @@ from pathlib import Path
 import uuid
 import shutil, json
 from datetime import datetime
-
+from paths import LOG_DIR as log_dir, RULES_PATH
 from validators import ValidationError
 #File Detector 
 
-RULES_PATH = Path(__file__).parent.parent / "rules.json"
+
 PARTIAL_EXTENSIONS = {".crdownload", ".part", ".tmp"}
 
 def load_rules(path=RULES_PATH):
@@ -162,8 +162,7 @@ class Executor:
                 Dpath.error_msg = e
                 self.errors.append(Dpath)
         if move:
-            log_dir = Path(__file__).parent / "logs"
-            log_dir.mkdir(exist_ok=True)
+            log_dir.mkdir(parents=True, exist_ok=True)
             log = log_dir / f"Undo_{datetime.now():%Y%m%d_%H%M%S}.json"
             with open(log,"w") as f:
                 json.dump(move, f, indent=2)

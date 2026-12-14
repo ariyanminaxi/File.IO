@@ -142,5 +142,4 @@ If a file with the same name already exists in the destination, the new one is r
 - [x] Run at startup (Windows Task Scheduler)
 - [x] `undo.py --last` to reverse the most recent run without typing the log name
 - [x] Duplicate detection (report only)
-- [ ] Move duplicates into a `_duplicates` folder, with undo
-- [ ] Package as a one-file `.exe` with PyInstaller
+- [x] Package as a one-file `.exe` with PyInstaller
